@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="hexg-servlet" />
+        <module name="hexg-db-utils" />
+        <module name="hexg-bean-manager" />
+        <module name="hexg-process" />
+        <module name="hexg-bean-service" />
+        <module name="hexg-ui-utils" />
+        <module name="hexg-db-ui" />
+      </profile>
+    </annotationProcessing>
+  </component>
+</project>
