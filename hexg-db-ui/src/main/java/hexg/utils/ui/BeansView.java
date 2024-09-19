@@ -1,9 +1,6 @@
 package hexg.utils.ui;
 
-import hexg.project.ui.BeanSelectTableView;
-import hexg.project.ui.BeansTableView;
-import hexg.utils.db.type.BeanAgent;
-import javafx.event.EventType;
+import hexg.utils.db.BeanAgent;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 

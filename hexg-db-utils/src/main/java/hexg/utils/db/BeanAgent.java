@@ -1,8 +1,9 @@
-package hexg.utils.db.type;
+package hexg.utils.db;
 
 import hexg.utils.db.mapper.ColumnMapper;
 import hexg.utils.db.mapper.TableMapper;
 import hexg.utils.db.query.Query;
+import hexg.utils.db.type.*;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;

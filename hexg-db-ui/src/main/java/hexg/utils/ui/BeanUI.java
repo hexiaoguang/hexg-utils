@@ -9,7 +9,6 @@ package hexg.utils.ui;
 //import hxg.project.db.BeanUIMetaData;
 
 import hexg.project.ui.BeanUIMetaData;
-import hexg.project.ui.intf.BeanManager;
 
 import java.lang.reflect.Field;
 import java.sql.Connection;
@@ -22,7 +21,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
-import hexg.utils.db.type.BeanAgent;
+import hexg.utils.db.BeanAgent;
 import hexg.utils.db.type.NoKeyError;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;

@@ -7,6 +7,7 @@ package hexg.utils.db.type;
 
 //import oracle.security.pki.util.SignatureAlgorithms;
 
+import hexg.utils.db.BeanAgent;
 import hexg.utils.db.SearchType;
 import hexg.utils.db.mapper.ColumnMapper;
 

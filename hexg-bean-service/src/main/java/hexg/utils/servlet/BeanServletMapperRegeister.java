@@ -4,7 +4,7 @@ package hexg.utils.servlet;
 import hexg.servlet.AccessControl;
 import hexg.servlet.RoutingServlet;
 import hexg.servlet.ServletMapper;
-import hexg.utils.db.type.BeanAgent;
+import hexg.utils.db.BeanAgent;
 import hexg.utils.servlet.mapper.BeanServlet;
 import hexg.utils.servlet.mapper.BeanServletAction;
 import jakarta.servlet.MultipartConfigElement;

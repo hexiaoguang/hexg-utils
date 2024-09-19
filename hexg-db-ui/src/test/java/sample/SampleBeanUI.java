@@ -5,7 +5,7 @@
  */
 package sample;
 
-import hexg.utils.db.type.BeanAgent;
+import hexg.utils.db.BeanAgent;
 import hexg.utils.db.type.DataBaseType;
 import hexg.utils.ui.BeanUI;
 import javafx.application.Application;

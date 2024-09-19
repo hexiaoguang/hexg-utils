@@ -1,7 +1,7 @@
 package sample;
 
 import hexg.utils.db.query.Query;
-import hexg.utils.db.type.BeanAgent;
+import hexg.utils.db.BeanAgent;
 import hexg.utils.db.type.DataBaseType;
 
 import java.sql.Connection;

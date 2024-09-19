@@ -7,7 +7,7 @@ import hexg.utils.db.mapper.ColumnMapper;
 import hexg.utils.db.mapper.file.FileAttr;
 import hexg.utils.db.mapper.file.FileData;
 import hexg.utils.db.query.Query;
-import hexg.utils.db.type.BeanAgent;
+import hexg.utils.db.BeanAgent;
 import hexg.utils.db.type.NoKeyError;
 import hexg.utils.servlet.json.JsonUtils;
 import jakarta.servlet.ServletException;
