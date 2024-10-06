@@ -1,6 +1,7 @@
 package sample;
 
 import hexg.utils.db.mapper.ColumnMapper;
+import hexg.utils.db.mapper.Id;
 import hexg.utils.db.mapper.TableMapper;
 
 import java.util.Arrays;
@@ -10,6 +11,7 @@ import java.util.Arrays;
 public class SampleBean {
     @ColumnMapper(key = "ID", isId = true, column = "ID")
     //@ServletParamMapper(param = "id")
+            @Id(prefix = "Sample",dateFormat = "YYYYMMDDHHmmss",tailfix = "HHH")
     long id;
     @ColumnMapper(key = "code", chsname = "编码", column = "code")
     //@ServletParamMapper(param = "code")

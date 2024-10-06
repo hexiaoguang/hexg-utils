@@ -223,13 +223,13 @@ public enum DataBaseType {
         }
     }
 
-    public String getCreateTableSql(Class c) {
-        BeanAgent agent = BeanAgent.get(c);
-        String tableName = agent.tableName;
-        Map<String, ColumnMapper> columnMapperMap = new HashMap<>();
-        columnMapperMap.putAll(agent.columnMapperMap);
-        Map<String, Field> fieldMap = new HashMap<>();
-        fieldMap.putAll(agent.fieldMap);
+    public String getCreateTableSql(String tableName,Map<String, ColumnMapper> columnMapperMap,Map<String, Field> fieldMap) {
+        //BeanAgent agent = BeanAgent.get(c);
+        //String tableName = agent.tableName;
+        //Map<String, ColumnMapper> columnMapperMap = new HashMap<>();
+        //columnMapperMap.putAll(agent.columnMapperMap);
+        //Map<String, Field> fieldMap = new HashMap<>();
+        //fieldMap.putAll(agent.fieldMap);
         StringBuilder sb = new StringBuilder("create table ");
         String columns = columnMapperMap.keySet().stream()
                 .map(name -> {

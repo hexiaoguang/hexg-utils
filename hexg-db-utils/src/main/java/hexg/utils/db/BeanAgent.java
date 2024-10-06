@@ -1,7 +1,6 @@
 package hexg.utils.db;
 
-import hexg.utils.db.mapper.ColumnMapper;
-import hexg.utils.db.mapper.TableMapper;
+import hexg.utils.db.mapper.*;
 import hexg.utils.db.query.Query;
 import hexg.utils.db.type.*;
 
@@ -11,37 +10,59 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
+/**
+ * Agent提供select（后期加同作用方法list），get（后期改为selectOne？），update（set），delete（remove），insert（add）五种数据操作的策略，表明对于在数据库中的操作策略
+ * select：查询所有符合条件的数据库记录，形成list
+ * get：在select的基础上，返回第一个
+ * update：修改属性，按对象的id值查找对应记录，指定了属性（columnMapper中的key值），不指定属性则修改属性
+ * delete：按对象的id值删除对应记录
+ * insert：把对象列表转为对应的记录插入数据库中，在插入过程中，如果对象没有id的值，会根据策略生成对应的ID赋值给对象
+ * 对于单个对象的操作，如get，update，delete，需要使用id进行定位，否则不支持该操作，出现NoKeyError的异常
+ *
+ * @param <T>
+ */
 public class BeanAgent<T> {
 
+    //Agent对应的类
     protected Class<T> c;
+
+    //主键的名称，也就是主键对应的ColumanMapper的key
     protected String pkey;
+    //主键对应的数据库字段名
     protected String pkeyColumnName;
+    //新加的主键id，用于标记主键，确认主键的生成策略关键字
+    protected Id id;
     protected Field pkeyField;
     boolean lazy = true;
     final protected Map<String, ColumnMapper> columnMapperMap = new LinkedHashMap<>();
     final protected Map<String, Field> fieldMap = new LinkedHashMap<>();
-
     protected String tableName;
-
     protected TypeAdapterChain adapterChain = new TypeAdapterChain();
+    private final static Map<Class, BeanAgent> agentMp = new ConcurrentHashMap<>();
 
-    private final static Map<Class, BeanAgent> mp = new ConcurrentHashMap<>();
+    //一次就支持32亿的ID吧，一天有32亿的数据基本上不太可能，这个框架应该也撑不了这样的数据量
+    private final AtomicInteger idseq = new AtomicInteger();
+    //最后一个翻转的ID,用于判断是否翻转后会不会出现重复的ID，如果出现，就会出现ID溢出异常，需要有相应策略（如等待时间过去，加入A-Z等特殊符号，UUID等），暂未定义
+    private String lastTurnOverId = "";
+    private SimpleDateFormat simpleDateFormat;
 
     static Logger log = Logger.getLogger(BeanAgent.class.getName());
 
     public static <T> BeanAgent<T> get(Class<T> c) {
-        BeanAgent<T> agent = mp.get(c);
+        BeanAgent<T> agent = agentMp.get(c);
         if (agent != null) {
             return agent;
         }
         agent = new BeanAgent<>(c);
-        mp.put(c, agent);
+        agentMp.put(c, agent);
         return agent;
     }
 
@@ -52,6 +73,16 @@ public class BeanAgent<T> {
             log.log(Level.CONFIG, "Bean[" + c.getSimpleName() + "]未配置@TableMapper，请检查配置");
             //System.out.println("Bean[" + c.getSimpleName() + "]未配置@TableMapper，请检查配置");
             return;
+        }
+        for (Field field : c.getDeclaredFields()) {
+            log.log(Level.INFO, "Bean[" + c.getSimpleName() + "]中查找Id对应的Filed，当前Field=" + field);
+
+            id = field.getAnnotation(Id.class);
+            if (id != null) {
+                System.out.println("id on " + field.getName());
+                simpleDateFormat = new SimpleDateFormat(id.dateFormat());
+                break;
+            }
         }
         tableName = tableMapper.table();
         for (Field field : c.getDeclaredFields()) {
@@ -180,7 +211,7 @@ public class BeanAgent<T> {
      * Update有两种情况，一种是进行Bean同步，即根据ID查找数据库字段，将数据库中的字段值同步到数据库中，可以选择同步的字段
      *
      * @param cn
-     * @param t 要修改的对象
+     * @param t    要修改的对象
      * @param keys columnMapper中的key，指定更新所选的
      * @return 是否修改成功
      */
@@ -247,7 +278,7 @@ public class BeanAgent<T> {
     /**
      * 可以删除指定的对象，以对象的id为关键对象查找，并进行删除，注意是直接删除啊
      *
-     * @param cn 数据库连接
+     * @param cn    数据库连接
      * @param beans 需要在数据库中删除的对象
      * @return
      */
@@ -338,6 +369,34 @@ public class BeanAgent<T> {
             return BeanAgent.get(c).insertOneByOne(cn, beans);
         }
         return new int[0];
+    }
+
+    public int[] insert(Connection cn, BeanIdFactory idFactory, T... beans) throws IdOverflowException, SQLException {
+        Field key = idFactory.getKeyField();
+        key.setAccessible(true);
+        List<String> ids = idFactory.getIds(beans.length);
+        try {
+            for (int i = 0; i < beans.length; i++) {
+                key.set(beans[i], ids.get(i));
+            }
+        } catch (IllegalAccessException e) {
+            System.out.println("set key error"+e.getMessage());
+        }
+        this.insert(cn,beans);
+    }
+
+    public int[] insertOneByOne(Connection cn, BeanIdFactory idFactory, T... beans) throws SQLException, IdOverflowException {
+        Field key = idFactory.getKeyField();
+        key.setAccessible(true);
+        List<String> ids = idFactory.getIds(beans.length);
+        try {
+            for (int i = 0; i < beans.length; i++) {
+                key.set(beans[i], ids.get(i));
+            }
+        } catch (IllegalAccessException e) {
+            System.out.println("set key error"+e.getMessage());
+        }
+        this.insertOneByOne(cn,beans);
     }
 
     public int[] insertOneByOne(Connection cn, T... beans) throws SQLException {
@@ -473,7 +532,7 @@ public class BeanAgent<T> {
     }
 
     public void createTable(Connection cn, DataBaseType type) throws SQLException {
-        String sql = type.getCreateTableSql(c);
+        String sql = type.getCreateTableSql(tableName, columnMapperMap, fieldMap);
         log.log(Level.INFO, sql);
         try (PreparedStatement pstmt = cn.prepareStatement(sql)) {
             pstmt.executeUpdate();
@@ -493,5 +552,45 @@ public class BeanAgent<T> {
         try (PreparedStatement pstmt = cn.prepareStatement(sql)) {
             pstmt.executeUpdate();
         }
+    }
+
+    /**
+     * 对于ID号来说，关键在于不形成重复的id，
+     * 首先，用prefix和tailfix进行类级别的区隔
+     * 其次，用日期区分 ，不同时间的生成的seq也不会重复（原则上是到日即可，但是需要进行一次校验）
+     * 在Agent中记录最后一个翻转的ID,用于判断是否翻转后会不会出现重复的ID，如果出现，就会出现ID溢出异常，需要有相应策略（如等待时间过去，加入A-Z等特殊符号，UUID等），暂未定义
+     * 目前的实现：
+     * 使用 prefix-格式化日期-序列号（8位长）-tailfix，其中prefix，格式化模板，tailfix均在Id中定义
+     * 序号范围为00000001-99999999
+     */
+//    public List<String> getNextIds(int count) throws IdOverflowException {
+//        //前缀变更后，重新计算，从0开始计算
+//        String curTime = simpleDateFormat.format(new Date());
+//        //由于对于每个类来说，Agent都是单例的，所以lastTurnOverId先上个锁
+//        synchronized (lastTurnOverId) {
+//            if (!lastTurnOverId.equals(id.prefix() +"-"+  curTime)) {
+//                idseq.set(1);  //序号从1开始
+//                lastTurnOverId = id.prefix() +"-"+  curTime;
+//            }else if(idseq.get()>100000000-count){
+//                throw new IdOverflowException("ID溢出,现在位置为"+idseq.get()+",需要数量"+count+";最大仅允许到99999999");
+//            }
+//        }
+//        int start = idseq.getAndAdd(count);
+//        List<String> list = new ArrayList<>(count);
+//        String fm = id.prefix() +"-"+ curTime +"-"+  "%08d" +"-"+  id.tailfix();
+//        for (int i = start ; i < start+count; i++) {
+//            list.add(fm.formatted(i));
+//        }
+//        return list;
+//    }
+
+    /**
+     * 检查校验Bean的注解，看是否存在问题，并已文字方式进行报告
+     *
+     * @return
+     */
+
+    public String checkAndReport() {
+        return "";
     }
 }
