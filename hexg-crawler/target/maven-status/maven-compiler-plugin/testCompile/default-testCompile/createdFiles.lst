@@ -1,0 +1,13 @@
+sample\ollama\OllamaRequestBean.class
+sample\Sample4Servlet.class
+v2\Sample4Servlet.class
+v2\SampleBean.class
+v2\SampleConfig.class
+test\response\BeanTest.class
+sample\CrawlerSampleBean.class
+test\CrawlerConfigTest.class
+BidInfo.class
+sample\SampleBean.class
+sample\BeanAgentSampleForSQLite.class
+ollama.class
+sample\ollama\JsoupImpl.class

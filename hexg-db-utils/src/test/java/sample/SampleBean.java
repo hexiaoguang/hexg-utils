@@ -11,7 +11,7 @@ import java.util.Arrays;
 public class SampleBean {
     @ColumnMapper(key = "ID", isId = true, column = "ID")
     //@ServletParamMapper(param = "id")
-            @Id(prefix = "Sample",dateFormat = "YYYYMMDDHHmmss",tailfix = "HHH")
+    @Id(prefix = "Sample", dateFormat = "YYYYMMDDHHmmss", tailfix = "HHH")
     long id;
     @ColumnMapper(key = "code", chsname = "编码", column = "code")
     //@ServletParamMapper(param = "code")
@@ -22,7 +22,7 @@ public class SampleBean {
     //鉴于对Blob的处理目前还不明确和完善，暂时不考虑
     @ColumnMapper(key = "附件", column = "remark", updateAble = false)
     //@ServletParamMapper(param = "remark")
-    byte[] remark;
+            byte[] remark;
 
     public SampleBean() {
     }

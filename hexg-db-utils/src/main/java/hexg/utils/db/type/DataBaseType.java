@@ -7,7 +7,6 @@ package hexg.utils.db.type;
 
 //import oracle.security.pki.util.SignatureAlgorithms;
 
-import hexg.utils.db.BeanAgent;
 import hexg.utils.db.SearchType;
 import hexg.utils.db.mapper.ColumnMapper;
 
@@ -122,6 +121,7 @@ public enum DataBaseType {
 
     /**
      * 是否支持事务，默认为true，即支持，目前可以确认的是Sqlite不支持commit
+     *
      * @return
      */
     public boolean supportTransaction() {
@@ -223,7 +223,7 @@ public enum DataBaseType {
         }
     }
 
-    public String getCreateTableSql(String tableName,Map<String, ColumnMapper> columnMapperMap,Map<String, Field> fieldMap) {
+    public String getCreateTableSql(String tableName, Map<String, ColumnMapper> columnMapperMap, Map<String, Field> fieldMap) {
         //BeanAgent agent = BeanAgent.get(c);
         //String tableName = agent.tableName;
         //Map<String, ColumnMapper> columnMapperMap = new HashMap<>();

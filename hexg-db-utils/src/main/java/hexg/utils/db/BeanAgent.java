@@ -380,9 +380,9 @@ public class BeanAgent<T> {
                 key.set(beans[i], ids.get(i));
             }
         } catch (IllegalAccessException e) {
-            System.out.println("set key error"+e.getMessage());
+            System.out.println("set key error" + e.getMessage());
         }
-        this.insert(cn,beans);
+        return this.insert(cn, beans);
     }
 
     public int[] insertOneByOne(Connection cn, BeanIdFactory idFactory, T... beans) throws SQLException, IdOverflowException {
@@ -394,9 +394,9 @@ public class BeanAgent<T> {
                 key.set(beans[i], ids.get(i));
             }
         } catch (IllegalAccessException e) {
-            System.out.println("set key error"+e.getMessage());
+            System.out.println("set key error" + e.getMessage());
         }
-        this.insertOneByOne(cn,beans);
+        return this.insertOneByOne(cn, beans);
     }
 
     public int[] insertOneByOne(Connection cn, T... beans) throws SQLException {
