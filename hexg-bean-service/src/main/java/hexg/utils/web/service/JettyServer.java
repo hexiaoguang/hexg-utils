@@ -4,7 +4,10 @@ import hexg.filter.CharSetFilter;
 import hexg.servlet.RoutingServlet;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.MultipartConfigElement;
-import org.eclipse.jetty.server.*;
+import org.eclipse.jetty.server.Connector;
+import org.eclipse.jetty.server.Handler;
+import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.DefaultHandler;
 import org.eclipse.jetty.server.handler.HandlerCollection;
 import org.eclipse.jetty.server.session.SessionHandler;
@@ -61,7 +64,7 @@ public class JettyServer implements HttpServer {
 
     @Override
     public void setDataSource(DataSource dataSource) {
-        this.ds=dataSource;
+        this.ds = dataSource;
     }
 
     @Override
@@ -76,12 +79,11 @@ public class JettyServer implements HttpServer {
         server.setConnectors(new Connector[]{connector});
 
 
-
         ServletContextHandler context = new ServletContextHandler(ServletContextHandler.SESSIONS);
         context.setSessionHandler(new SessionHandler());
         context.setContextPath(root);
-        context.addFilter(CrossOriginFilter.class,  "/*", EnumSet.allOf(DispatcherType.class));
-        context.addFilter(CharSetFilter.class,  "/*", EnumSet.of(DispatcherType.REQUEST));
+        context.addFilter(CrossOriginFilter.class, "/*", EnumSet.allOf(DispatcherType.class));
+        context.addFilter(CharSetFilter.class, "/*", EnumSet.of(DispatcherType.REQUEST));
         //context.addServlet(RoutingServlet.class, "/*");
 
         /**

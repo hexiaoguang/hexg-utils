@@ -1,11 +1,9 @@
 package hexg.utils.web.service;
 
 import hexg.servlet.AccessControl;
-import hexg.servlet.RoutingServlet;
 import hexg.utils.servlet.BeanServletMapperRegeister;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
 import java.sql.SQLException;
 
 public interface HttpServer {
@@ -30,13 +28,13 @@ public interface HttpServer {
 
     //Connection getConnection() throws SQLException;
 
-    DataSource getDataSource() ;
+    DataSource getDataSource();
 
     default <T> void addServiceBean(Class<T> c, AccessControl control) throws SQLException {
         BeanServletMapperRegeister.regedit(c, control, getDataSource());
     }
 
-    default <T> void addServiceBean(Class c, AccessControl control, DataSource cn){
+    default <T> void addServiceBean(Class c, AccessControl control, DataSource cn) {
         BeanServletMapperRegeister.regedit(c, control, cn);
     }
 }

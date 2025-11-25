@@ -1,7 +1,7 @@
 package hexg.servlet;
 
-public abstract class AbstractServletMapper implements ServletMapper{
-    
+public abstract class AbstractServletMapper implements ServletMapper {
+
     AccessControl control;
 
     @Override
@@ -10,6 +10,6 @@ public abstract class AbstractServletMapper implements ServletMapper{
     }
 
     public void setAccessControl(AccessControl control) {
-        this.control=control;
+        this.control = control;
     }
 }

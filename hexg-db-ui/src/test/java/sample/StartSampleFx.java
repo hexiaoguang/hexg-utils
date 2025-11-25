@@ -11,7 +11,7 @@ package sample;
 public class StartSampleFx {
     public static void main(String[] args) {
 //        SampleFx.test(args);
-         SampleBeanUI.test(args);
+        SampleBeanUI.test(args);
 //        SampleSelectTable.test(args);
     }
 }

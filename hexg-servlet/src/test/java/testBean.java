@@ -1,5 +1,3 @@
-import hexg.servlet.*;
-
 //测试用Bean
 public class testBean {
     //@HttpParamMapper(param="id")

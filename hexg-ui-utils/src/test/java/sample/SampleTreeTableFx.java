@@ -6,20 +6,16 @@
 package sample;
 
 import hexg.project.ui.BeansTreeTableView;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import hexg.project.ui.EmptyListOrNullException;
 import javafx.application.Application;
-
-import static javafx.application.Application.launch;
-
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author hxg

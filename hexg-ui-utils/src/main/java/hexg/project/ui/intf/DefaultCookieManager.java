@@ -4,17 +4,12 @@
  */
 package hexg.project.ui.intf;
 
-import java.util.NoSuchElementException;
-
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+
+import java.util.NoSuchElementException;
 
 /**
  * @author hxg

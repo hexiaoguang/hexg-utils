@@ -23,3 +23,10 @@
 hs_err_pid*
 replay_pid*
 /hexg-process/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst
+/hexg-bean-manager/target
+/hexg-bean-service/target
+/hexg-db-ui/target
+/hexg-db-utils/target
+/hexg-process/target
+/hexg-servlet/target
+/hexg-ui-utils/target

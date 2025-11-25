@@ -112,7 +112,7 @@ public class BeanAgentSampleForSQLite {
             agent.update(cn, bean1, "code");
             System.out.println("查询，确认修改是否成功");
             SampleBeanMark sampleBean = agent.get(cn, Long.toString(bean1.getId()));
-           System.out.println(sampleBean);
+            System.out.println(sampleBean);
         } catch (Exception e) {
             System.out.println("exception here:" + e.getMessage());
             Logger.getLogger(BeanAgentSampleForSQLite.class.getName()).log(Level.CONFIG, null, e);

@@ -26,7 +26,7 @@ public class RoutingServlet extends HttpServlet {
 
     private static final ConcurrentHashMap<String, ServletMapper> RegeditServetImpl = new ConcurrentHashMap<>();
 
-    private static final MultipartConfigElement MULTI_PART_CONFIG=new MultipartConfigElement("//");
+    private static final MultipartConfigElement MULTI_PART_CONFIG = new MultipartConfigElement("//");
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -39,9 +39,9 @@ public class RoutingServlet extends HttpServlet {
     }
 
     void action(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        System.out.println("全路径信息："+req.getPathInfo());
+        System.out.println("全路径信息：" + req.getPathInfo());
         String path = req.getPathInfo().substring(1);
-        System.out.println("path="+path);
+        System.out.println("path=" + path);
         ServletMapper mapper = RegeditServetImpl.getOrDefault(path, DefaultMappers.Page404);
         System.out.println("path(" + path + ")指向Mapper：" + mapper.toString());
         mapper.action(req, resp);
@@ -51,7 +51,7 @@ public class RoutingServlet extends HttpServlet {
         RegeditServetImpl.put(mapper.getPath().toLowerCase(), mapper);
     }
 
-    public static ServletMapper getServletMapper(String path){
+    public static ServletMapper getServletMapper(String path) {
         return RegeditServetImpl.get(path);
     }
 
@@ -59,7 +59,7 @@ public class RoutingServlet extends HttpServlet {
         RegeditServetImpl.remove(path.toLowerCase());
     }
 
-    public static Map<String,ServletMapper> getMappers(){
+    public static Map<String, ServletMapper> getMappers() {
         return Collections.unmodifiableMap(RegeditServetImpl);
     }
 

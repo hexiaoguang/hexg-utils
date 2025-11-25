@@ -4,11 +4,22 @@
  */
 package hexg.message;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.JsonGenerator;
+//import com.google.gson.Gson;
+//import com.google.gson.JsonElement;
+//import com.google.gson.JsonObject;
+//import com.google.gson.JsonParser;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.util.Iterator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -35,7 +46,12 @@ public enum Message {
     final int code;
     final String msg;
     final boolean success;
-    final Gson gson = new Gson();
+    //final ObjectMapper mapper = new ObjectMapper();
+
+    final JsonFactory factory = new JsonFactory();
+
+    //Iterator<JsonNode> iterator=om.readTree(new StringReader(body)).at(site.response().path()).elements();
+    //final Gson gson = new Gson();
 
     private Message(int code, String msg, boolean success) {
         this.code = code;
@@ -54,28 +70,36 @@ public enum Message {
      * @param json
      */
     public static Message from(String json) {
-        JsonParser parse = new JsonParser();
-        JsonElement root = parse.parse(json);
-        if (root instanceof JsonObject obj) {
-            int code = obj.get("code").getAsInt();
-            for (Message msg : values()) {
-                if (code == msg.code) {
-                    return msg;
+        ////JsonParser parse = new JsonParser();
+        ObjectMapper mapper = new ObjectMapper();
+        //JsonElement root = parse.parse(json);
+        try {
+            JsonNode node = mapper.readTree(json);
+            if(node.get("code").isInt()){
+                int code=node.get("code").intValue();
+                for (Message msg : values()) {
+                    if (code == msg.code) {
+                        return msg;
+                    }
                 }
             }
-            //boolean succ = obj.get("success").getAsBoolean();
-            //String msg = obj.get("message").getAsString();
-            //Message message=
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
         return null;
     }
 
     public String toJson() {
-        JsonObject msgEle = new JsonObject();
-        msgEle.addProperty("code", code);
-        msgEle.addProperty("success", success);
-        msgEle.addProperty("message", msg);
-        return gson.toJson(msgEle);
+        try {
+            StringWriter sw = new StringWriter();
+            JsonGenerator jsonGenerator = factory.createGenerator(sw);
+            jsonGenerator.writeNumberField("code", code);
+            jsonGenerator.writeBooleanField("code", success);
+            jsonGenerator.writeStringField("code", msg);
+            return sw.toString();
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     public String toJson(String remark) {
@@ -83,30 +107,36 @@ public enum Message {
     }
 
     public String toJson(String k, String v) {
-        JsonObject msgEle = new JsonObject();
-        msgEle.addProperty("code", code);
-        msgEle.addProperty("success", success);
-        msgEle.addProperty("message", msg);
-        msgEle.addProperty(k, v);
-        return gson.toJson(msgEle);
+        try {
+            StringWriter sw = new StringWriter();
+            JsonGenerator jsonGenerator = factory.createGenerator(sw);
+            jsonGenerator.writeNumberField("code", code);
+            jsonGenerator.writeBooleanField("code", success);
+            jsonGenerator.writeStringField("code", msg);
+            jsonGenerator.writeStringField(k, v);
+            return sw.toString();
+        } catch (IOException e) {
+            return "";
+        }
     }
 
-    public String toJson(String remark, String bingnode, JsonElement ele) {
-        JsonObject msgEle = new JsonObject();
-        msgEle.addProperty("success", success);
-        msgEle.addProperty("message", msg);
-        msgEle.addProperty("remark", remark);
-        msgEle.add(bingnode, ele);
-        return gson.toJson(msgEle);
-    }
-
-    public String toJson(String bingnode, JsonElement ele) {
-        JsonObject msgEle = new JsonObject();
-        msgEle.addProperty("success", success);
-        msgEle.addProperty("message", msg);
-        msgEle.add(bingnode, ele);
-        return gson.toJson(msgEle);
-    }
+//    public String toJson(String remark, String bingnode, JsonElement ele) {
+//        jsonGenerator.writeStringField("code", msg);
+//        JsonObject msgEle = new JsonObject();
+//        msgEle.addProperty("success", success);
+//        msgEle.addProperty("message", msg);
+//        msgEle.addProperty("remark", remark);
+//        msgEle.add(bingnode, ele);
+//        return gson.toJson(msgEle);
+//    }
+//
+//    public String toJson(String bingnode, JsonElement ele) {
+//        JsonObject msgEle = new JsonObject();
+//        msgEle.addProperty("success", success);
+//        msgEle.addProperty("message", msg);
+//        msgEle.add(bingnode, ele);
+//        return gson.toJson(msgEle);
+//    }
 
     public void log(Logger logr, Level level) {
         logr.log(level, msg);

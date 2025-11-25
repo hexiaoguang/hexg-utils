@@ -7,21 +7,15 @@ package hexg.project.ui;
 
 //import hxg.project.db.BeanOrmFieldMetaData;
 
-import java.lang.reflect.Field;
-//import hxg.project.db.FieldMetaDataUnit;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableColumn;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.cell.TreeItemPropertyValueFactory;
+
+import java.lang.reflect.Field;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 单一类型Bean的TreeTable 原则上，创建好了TreeTable后，TreeTable内的数据和初始化时输入的Bean数组或列表无直接关系

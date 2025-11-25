@@ -5,19 +5,14 @@
  */
 package hexg.project.ui;
 
+import javafx.scene.control.*;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import javafx.scene.control.ListView;
-import javafx.scene.control.MultipleSelectionModel;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TreeItem;
-import javafx.scene.control.TreeTableView;
-import javafx.scene.control.TreeView;
 
 /**
  * 进行Bean列表的View显示，仅适用于View的全部生成和显示，不适用于局部刷新

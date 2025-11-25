@@ -5,12 +5,11 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.MapValueFactory;
 import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
 
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.stream.Collectors;
-
-import javafx.scene.paint.Color;
 
 public class BeanSelectTableView<R> {
 

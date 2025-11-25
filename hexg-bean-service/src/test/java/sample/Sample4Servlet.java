@@ -23,6 +23,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
@@ -35,17 +36,20 @@ public class Sample4Servlet {
     public static void main(String[] args) throws Exception {
 
         String url = "jdbc:sqlite:sample.db";
-        DataSource ds=DataBaseType.Sqlite.getDataSource(url, new Properties());
-        HttpServer server=new JettyServer();
+        DataSource ds = DataBaseType.Sqlite.getDataSource(url, new Properties());
+        HttpServer server = new JettyServer();
 
 
         /**
          * 数据库初始化，根据需要进行
          */
         System.out.println("数据库初始化，根据需要进行初始化，数据将被清空");
-        BeanAgent<SampleBean> agent=new BeanAgent<>(SampleBean.class);
-        agent.dropTable(ds.getConnection(),DataBaseType.Sqlite);
-        agent.createTable(ds.getConnection(),DataBaseType.Sqlite);
+        BeanAgent<SampleBean> agent = new BeanAgent<>(SampleBean.class);
+        try{
+        agent.dropTable(ds.getConnection(), DataBaseType.Sqlite);} catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+        agent.createTable(ds.getConnection(), DataBaseType.Sqlite);
         System.out.println("数据库初始化结束");
         /**
          * 数据库初始化，结束
@@ -111,15 +115,15 @@ public class Sample4Servlet {
          */
         HttpTest(client, "http://localhost:88/root/sample/upfile?id=69554265989700", new File("d:\\test.pptx"));
 
-        byte[] bytes=httpTestFile(client, "http://localhost:88/root/sample/downfile?id=69554265989700");
+        byte[] bytes = httpTestFile(client, "http://localhost:88/root/sample/downfile?id=69554265989700");
         //File f=new File("d:\\response.pptx");
-        Files.write(Paths.get("d:","response.pptx"),bytes);
+        Files.write(Paths.get("d:", "response.pptx"), bytes);
 
         server.stop();
         //ds..close();
     }
 
-    public void cleanAndInit(){
+    public void cleanAndInit() {
 
     }
 
@@ -142,7 +146,7 @@ public class Sample4Servlet {
         CloseableHttpResponse response = client.execute(post);
         HttpEntity entity = response.getEntity();
 
-        byte[] bytes= EntityUtils.toByteArray(entity);
+        byte[] bytes = EntityUtils.toByteArray(entity);
         System.out.println("------Get File Response size=\n" + bytes.length);
         return bytes;
         //String ret = EntityUtils.(entity);
@@ -171,8 +175,8 @@ public class Sample4Servlet {
         MultipartEntityBuilder multipartEntityBuilder = MultipartEntityBuilder.create();
         //multipartEntityBuilder.addBinaryBody("file", f);
         //multipartEntityBuilder.addTextBody("comment", "this is comment");
-        FileBody body=new FileBody(f);
-        multipartEntityBuilder.addPart("file", body );
+        FileBody body = new FileBody(f);
+        multipartEntityBuilder.addPart("file", body);
         HttpEntity httpEntity = multipartEntityBuilder.build();
         post.setEntity(httpEntity);
         CloseableHttpResponse response = client.execute(post);

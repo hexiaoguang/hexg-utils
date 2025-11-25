@@ -9,7 +9,18 @@ package hexg.utils.ui;
 //import hxg.project.db.BeanUIMetaData;
 
 import hexg.project.ui.BeanUIMetaData;
+import hexg.utils.db.BeanAgent;
+import hexg.utils.db.type.NoKeyError;
+import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
+import javafx.scene.Parent;
+import javafx.scene.control.*;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.web.WebView;
 
+import javax.sql.DataSource;
 import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -20,26 +31,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-
-import hexg.utils.db.BeanAgent;
-import hexg.utils.db.type.NoKeyError;
-import javafx.geometry.Insets;
-import javafx.geometry.Orientation;
-import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.Label;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.SplitPane;
-import javafx.scene.control.TextField;
-import javafx.scene.input.MouseButton;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.web.WebView;
-
-import javax.sql.DataSource;
 
 /**
  * @param <T>
@@ -60,8 +51,8 @@ public class BeanUI<T> {
     final Button saveBtn = new Button("保存");
 
     public BeanUI(DataSource ds, Class<T> c) {
-        this.ds=ds;
-        agent=BeanAgent.get(c);
+        this.ds = ds;
+        agent = BeanAgent.get(c);
         uimlist = Arrays.stream(c.getDeclaredFields()).map(f -> new MetaDataAndUI(f, f.getAnnotation(BeanUIMetaData.class)))
                 .filter(uim -> uim != null && uim.uiMeta != null && uim.uiMeta.display()).collect(Collectors.toList());
         webTextList = Arrays.stream(c.getDeclaredFields()).map(f -> new MetaDataAndUI(f, f.getAnnotation(BeanUIMetaData.class)))
@@ -107,7 +98,7 @@ public class BeanUI<T> {
                         Logger.getLogger(BeanUI.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 });
-                agent.update(cn,bean);
+                agent.update(cn, bean);
                 //
                 //
                 // bm.updateBeanTo(cn, bean);

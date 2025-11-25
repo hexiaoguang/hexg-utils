@@ -3,9 +3,7 @@ package hexg.utils.bean.ui;
 import hexg.servlet.AccessControl;
 import hexg.servlet.ServletMapper;
 import hexg.utils.servlet.BeanServletMapperRegeister;
-import hexg.utils.servlet.mapper.BeanServletAction;
 import hexg.utils.web.service.HttpServer;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
@@ -118,7 +116,7 @@ public class BeanApiPane<T> {
                     Text paramt = new Text(param + "=");
                     TextField tf = new TextField();
                     HBox pbox = new HBox(ck, paramt, tf);
-                     parambox.getChildren().add(pbox);
+                    parambox.getChildren().add(pbox);
                     paramNodeMap.put(param, tf);
                 }
                 if (select.acceptPostData()) {
@@ -143,11 +141,11 @@ public class BeanApiPane<T> {
                         return p + v;
                     }).collect(Collectors.joining("&"));
                     System.out.println(paramString);
-                    String uri= urltf.getText() + "?" + paramString;
+                    String uri = urltf.getText() + "?" + paramString;
                     System.out.println(uri);
                     CloseableHttpClient client = HttpClients.custom().setConnectionTimeToLive(5, TimeUnit.SECONDS).build();
                     HttpPost post = new HttpPost(uri);
-                    if(select.acceptPostData()){
+                    if (select.acceptPostData()) {
                         try {
                             post.setEntity(new StringEntity(postNode.getText()));
                         } catch (UnsupportedEncodingException e) {
@@ -157,15 +155,16 @@ public class BeanApiPane<T> {
 
                     try (CloseableHttpResponse response = client.execute(post)) {
                         HttpEntity entity = response.getEntity();
-                        if(entity.getContentType().getValue().startsWith("application")){
+                        if (entity.getContentType().getValue().startsWith("application")) {
                             //byte[] bytes=EntityUtils.toByteArray(entity);
-                            InputStream is=entity.getContent();
-                            FileOutputStream fos=new FileOutputStream("test.pptx"); //临时使用test.pptx作为下载示例
-                            IO.copy(is,fos);
-                        }else{
-                        String ret = EntityUtils.toString(entity);
-                        System.out.println("------Get Response:\n" + ret);
-                        area.setText(ret);}
+                            InputStream is = entity.getContent();
+                            FileOutputStream fos = new FileOutputStream("test.pptx"); //临时使用test.pptx作为下载示例
+                            IO.copy(is, fos);
+                        } else {
+                            String ret = EntityUtils.toString(entity);
+                            System.out.println("------Get Response:\n" + ret);
+                            area.setText(ret);
+                        }
                     } catch (Exception ex) {
                         System.out.println(ex);
                     }

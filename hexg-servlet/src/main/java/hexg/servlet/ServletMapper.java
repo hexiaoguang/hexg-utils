@@ -23,15 +23,21 @@ public interface ServletMapper {
 
     /**
      * 如果返回值为true,表明本Mapper为文件上传用
+     *
      * @return
      */
-    default boolean acceptFile() {return false;}
+    default boolean acceptFile() {
+        return false;
+    }
 
     /**
      * 如果返回值为true,表明本Mapper接受Post的值
+     *
      * @return
      */
-    default boolean acceptPostData()  {return false;}
+    default boolean acceptPostData() {
+        return false;
+    }
 
     default AccessControl getAccessControl() {
         return AccessControl.EmptyAccessControl;

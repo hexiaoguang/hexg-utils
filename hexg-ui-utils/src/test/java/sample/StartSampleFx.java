@@ -11,7 +11,7 @@ package sample;
 public class StartSampleFx {
     public static void main(String[] args) {
 //        SampleFx.test(args);
-         SampleTreeTableFx.test(args);
+        SampleTreeTableFx.test(args);
 //        SampleSelectTable.test(args);
     }
 }

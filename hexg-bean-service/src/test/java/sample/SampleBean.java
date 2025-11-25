@@ -2,16 +2,14 @@ package sample;
 
 import hexg.utils.db.mapper.ColumnMapper;
 import hexg.utils.db.mapper.TableMapper;
-import hexg.utils.servlet.mapper.BeanServlet;
-import hexg.utils.servlet.mapper.BeanServletAction;
 import hexg.utils.db.mapper.file.FileAttr;
 import hexg.utils.db.mapper.file.FileData;
+import hexg.utils.servlet.mapper.BeanServlet;
+import hexg.utils.servlet.mapper.BeanServletAction;
 import hexg.utils.servlet.mapper.ServletParamMapper;
 
-import java.util.Arrays;
-
 @TableMapper(table = "testtable")
-@BeanServlet(path = "sample", accept = {BeanServletAction.Add, BeanServletAction.Del, BeanServletAction.Get, BeanServletAction.List,BeanServletAction.Upfile,BeanServletAction.Downfile})
+@BeanServlet(path = "sample", accept = {BeanServletAction.Add, BeanServletAction.Del, BeanServletAction.Get, BeanServletAction.List, BeanServletAction.Upfile, BeanServletAction.Downfile})
 public class SampleBean {
     @ColumnMapper(key = "ID", isId = true, column = "ID")
     @ServletParamMapper(param = "id")
@@ -24,14 +22,14 @@ public class SampleBean {
     String site;
     //鉴于对Blob的处理目前还不明确和完善，暂时不考虑
     @ColumnMapper(key = "附件", column = "file", isLazy = true, updateAble = true)
-    @FileData(attr= FileAttr.Content)
+    @FileData(attr = FileAttr.Content)
     byte[] file;
     @ColumnMapper(key = "附件名", column = "file_name", updateAble = true)
-    @FileData(attr= FileAttr.Name)
+    @FileData(attr = FileAttr.Name)
     @ServletParamMapper(param = "filename")
     String fileName;
     @ColumnMapper(key = "附件类型", column = "file_type", updateAble = true)
-    @FileData(attr= FileAttr.Type)
+    @FileData(attr = FileAttr.Type)
     String filetype;
 
     public SampleBean() {
@@ -74,7 +72,7 @@ public class SampleBean {
         return "SampleBean{" +
                 "id=" + id +
                 ", mark='" + mark + '\'' +
-                ", site='" + site + '\''  +
+                ", site='" + site + '\'' +
                 '}';
     }
 }

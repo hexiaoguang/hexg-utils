@@ -39,10 +39,10 @@ public class BeansApiPane {
         toggle.setOnAction(action -> {
             try {
                 if (toggle.isSelected()) {
-                    Thread.ofVirtual().start(()->{
+                    Thread.ofVirtual().start(() -> {
                         try {
                             serverComboBox.getSelectionModel().getSelectedItem().start();
-                        }catch(Exception ex){
+                        } catch (Exception ex) {
 
                         }
                     });
@@ -54,8 +54,8 @@ public class BeansApiPane {
             }
         });
         String dburl = "jdbc:sqlite:sample.db";
-        DataSource ds= DataBaseType.Sqlite.getDataSource(dburl,new Properties());
-        JettyServer jserver=new JettyServer();
+        DataSource ds = DataBaseType.Sqlite.getDataSource(dburl, new Properties());
+        JettyServer jserver = new JettyServer();
         jserver.setRoot(pathT.getText());
         jserver.setPort(Integer.parseInt(portf.getText()));
         jserver.setDataSource(ds);
@@ -74,7 +74,7 @@ public class BeansApiPane {
 
     //获取页面
     public Parent getPane() throws SQLException {
-        HttpServer server=serverComboBox.getSelectionModel().getSelectedItem();
+        HttpServer server = serverComboBox.getSelectionModel().getSelectedItem();
         TabPane tab = new TabPane();
         Parent[] parents = new Parent[managed_clazzes.length];
         for (int i = 0; i < managed_clazzes.length; i++) {

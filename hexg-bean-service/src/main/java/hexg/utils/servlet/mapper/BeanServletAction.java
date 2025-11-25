@@ -3,11 +3,11 @@ package hexg.utils.servlet.mapper;
 import hexg.servlet.AccessControl;
 import hexg.servlet.DefaultMappers;
 import hexg.servlet.ServletMapper;
+import hexg.utils.db.BeanAgent;
 import hexg.utils.db.mapper.ColumnMapper;
 import hexg.utils.db.mapper.file.FileAttr;
 import hexg.utils.db.mapper.file.FileData;
 import hexg.utils.db.query.Query;
-import hexg.utils.db.BeanAgent;
 import hexg.utils.db.type.NoKeyError;
 import hexg.utils.servlet.json.JsonUtils;
 import jakarta.servlet.ServletException;
@@ -185,7 +185,8 @@ public enum BeanServletAction {
                     for (Field field : c.getDeclaredFields()) {
                         ServletParamMapper paramMapper = (ServletParamMapper) field.getAnnotation(ServletParamMapper.class);
                         //注意，列表中清单中不显示文件字段。所以不论这个字段是不是lazy的，都会去作为参数获取
-                        if (paramMapper!=null && field.getAnnotation(FileData.class) == null) params.put(paramMapper.param(), field);
+                        if (paramMapper != null && field.getAnnotation(FileData.class) == null)
+                            params.put(paramMapper.param(), field);
                     }
                 }
 
@@ -303,7 +304,7 @@ public enum BeanServletAction {
                         String type = mp.containsKey(FileAttr.Type) ? (mp.get(FileAttr.Type)).get(t).toString() : "application/octet-stream";
                         System.out.println("name=" + name);
                         System.out.println("type=" + type);
-                        response.setHeader("Content-Disposition", "attachment; filename="+name);//测试名称
+                        response.setHeader("Content-Disposition", "attachment; filename=" + name);//测试名称
                         response.setContentType(type);
                         if (bytes != null) {
                             response.setContentLengthLong(bytes.length);
