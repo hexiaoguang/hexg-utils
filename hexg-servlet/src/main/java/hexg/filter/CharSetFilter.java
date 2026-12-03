@@ -15,6 +15,8 @@ import java.util.logging.Logger;
  */
 public class CharSetFilter implements Filter {
 
+    private static final Logger logger = Logger.getLogger(CharSetFilter.class.getName());
+
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
         request.setCharacterEncoding("utf8");
@@ -22,7 +24,8 @@ public class CharSetFilter implements Filter {
         try {
             chain.doFilter(request, response);
         } catch (ServletException | IOException ex) {
-            Logger.getLogger(LoginFilter.class.getName()).log(Level.SEVERE, null, ex);
+            logger.log(Level.SEVERE, null, ex);
+            throw ex;
         }
     }
 

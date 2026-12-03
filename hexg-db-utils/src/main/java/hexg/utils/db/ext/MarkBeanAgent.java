@@ -3,7 +3,6 @@ package hexg.utils.db.ext;
 import hexg.utils.db.BeanAgent;
 import hexg.utils.db.mapper.ColumnMapper;
 import hexg.utils.db.query.Query;
-import hexg.utils.db.type.BaseTypeAdapter;
 import hexg.utils.db.type.DataBaseType;
 
 import java.lang.reflect.Field;
@@ -43,7 +42,7 @@ public class MarkBeanAgent<T extends Marked> extends BeanAgent<T> {
                     fieldMap.put(name, field);
                     columnMapperMap.put(name, mapper);
                     if (mapper.isId()) {
-                        pkey = mapper.key().toLowerCase();
+                        pkey = mapper.key().isBlank() ? field.getName().toLowerCase() : mapper.key().toLowerCase();
                         pkeyField = field;
                     }
                 }
@@ -123,7 +122,7 @@ public class MarkBeanAgent<T extends Marked> extends BeanAgent<T> {
         t.time = new Date();
         //以上是更新状态字段
         insert(cn, t);
-        return false;
+        return true;
     }
 
     /**
@@ -196,7 +195,7 @@ public class MarkBeanAgent<T extends Marked> extends BeanAgent<T> {
             for (int idx = 1; idx < query.getValues().length + 1; idx++) {
                 try {
                     adapterChain.toDataBase(pstmt, idx + 1, idValues[idx], pkeyField);
-                } catch (SQLException e) {
+                } catch (Exception e) {
                     log.log(Level.SEVERE, "错误的SQL，设置值错误", e);
                     return false;
                 }
@@ -236,7 +235,6 @@ public class MarkBeanAgent<T extends Marked> extends BeanAgent<T> {
         int[] resluts = new int[beans.length];
         try (PreparedStatement pstmt = cn.prepareStatement(sql)) {
 
-            BaseTypeAdapter ada = BaseTypeAdapter.getInstance();
             for (int i = 0; i < beans.length; i++) {
                 T bean = beans[i];
                 for (int idx = 0; idx < names.size(); idx++) {

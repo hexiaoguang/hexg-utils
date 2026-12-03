@@ -34,7 +34,7 @@ public enum DataBaseType {
         }
 
     },
-    MYSQL("com.mysql.jdbc.Driver", "com.mysql.cj.jdbc.MysqlDataSource") {
+    MYSQL("com.mysql.cj.jdbc.Driver", "com.mysql.cj.jdbc.MysqlDataSource") {
         @Override
         public String getExampleURL() {
             return "jdbc:mysql://[地址]:[端口,默认3306]/[数据库名]?user=[用户名]&password=[密码]";
@@ -149,6 +149,10 @@ public enum DataBaseType {
                     //cols.add(col);
                     sb.append(',').append(col);
                 }
+            }
+            if (sb.length() == 0) {
+                System.out.println(table + " : 无字符串列，跳过搜索");
+                return retlist;
             }
             System.out.println(table + " : " + sb);
             try (ResultSet rs = stmt.executeQuery("select " + sb.substring(1) + " from " + table)) {

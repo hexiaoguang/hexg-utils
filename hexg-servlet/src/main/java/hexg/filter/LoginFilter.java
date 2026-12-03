@@ -30,20 +30,24 @@ public class LoginFilter implements Filter {
         response.setContentType("application/json;charset=UTF-8");
 
         if (request instanceof HttpServletRequest hrequest) {
-            if (hrequest.getServletPath().equals(defalutRediectMapper.getPath())) {
+            String servletPath = hrequest.getServletPath();
+            if (servletPath.length() > 1) servletPath = servletPath.substring(1);
+            if (servletPath.equals(defalutRediectMapper.getPath())) {
                 return;
             }
-            HttpSession session = hrequest.getSession();
+            HttpSession session = hrequest.getSession(false);
             if (session == null || session.getAttribute("userId") == null) {
                 if (response instanceof HttpServletResponse hresponse) {
-                    hresponse.sendRedirect(defalutRediectMapper.getPath());
+                    hresponse.sendRedirect("/" + defalutRediectMapper.getPath());
                 }
+                return;
             }
         }
         try {
             chain.doFilter(request, response);
         } catch (ServletException | IOException ex) {
-            Logger.getLogger(LoginFilter.class.getName()).log(Level.SEVERE, null, ex);
+            logger.log(Level.SEVERE, null, ex);
+            throw ex;
         }
     }
 

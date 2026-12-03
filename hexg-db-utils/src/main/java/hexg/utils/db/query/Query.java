@@ -155,7 +155,7 @@ public abstract class Query {
             @Override
             public void buildQuery() {
                 if (query == null || query.isBlank())
-                    query = key.toLowerCase() + "in (" + Arrays.stream(vals).map(v -> "?").collect(Collectors.joining(",")) + ")";
+                    query = key.toLowerCase() + " in (" + Arrays.stream(vals).map(v -> "?").collect(Collectors.joining(",")) + ")";
                 if (keys == null || keys.length == 0)
                     keys = Arrays.stream(vals).map(v -> key.toLowerCase()).toArray(String[]::new);
                 if (values == null || values.length == 0) this.values = vals;

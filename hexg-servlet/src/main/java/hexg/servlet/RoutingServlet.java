@@ -40,9 +40,10 @@ public class RoutingServlet extends HttpServlet {
 
     void action(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         System.out.println("全路径信息：" + req.getPathInfo());
-        String path = req.getPathInfo().substring(1);
+        String pathInfo = req.getPathInfo();
+        String path = (pathInfo == null || pathInfo.length() <= 1) ? "" : pathInfo.substring(1);
         System.out.println("path=" + path);
-        ServletMapper mapper = RegeditServetImpl.getOrDefault(path, DefaultMappers.Page404);
+        ServletMapper mapper = RegeditServetImpl.getOrDefault(path.toLowerCase(), DefaultMappers.Page404);
         System.out.println("path(" + path + ")指向Mapper：" + mapper.toString());
         mapper.action(req, resp);
     }
@@ -52,7 +53,7 @@ public class RoutingServlet extends HttpServlet {
     }
 
     public static ServletMapper getServletMapper(String path) {
-        return RegeditServetImpl.get(path);
+        return RegeditServetImpl.get(path.toLowerCase());
     }
 
     public static void unRegeditMapper(String path) {

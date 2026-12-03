@@ -33,7 +33,7 @@ public enum Message {
     AuthSuccess(20000, "登录成功", true),
     AuthFail(20001, "认证失败", false),
     AuthExpried(20002, "认证失效，请重新登录", false),
-    AuthCodeServerError(20002, "短信验证码服务器故障", false),
+    AuthCodeServerError(20004, "短信验证码服务器故障", false),
     AuthCodeError(20003, "验证码认证失败", false),
     PasswdEmpty(30001, "密码未提供", false),
     PasswdError(30002, "密码错误", false),
@@ -75,8 +75,9 @@ public enum Message {
         //JsonElement root = parse.parse(json);
         try {
             JsonNode node = mapper.readTree(json);
-            if(node.get("code").isInt()){
-                int code=node.get("code").intValue();
+            JsonNode codeNode = node.get("code");
+            if (codeNode != null && codeNode.isInt()) {
+                int code = codeNode.intValue();
                 for (Message msg : values()) {
                     if (code == msg.code) {
                         return msg;
@@ -90,12 +91,12 @@ public enum Message {
     }
 
     public String toJson() {
-        try {
-            StringWriter sw = new StringWriter();
-            JsonGenerator jsonGenerator = factory.createGenerator(sw);
+        try (StringWriter sw = new StringWriter();
+             JsonGenerator jsonGenerator = factory.createGenerator(sw)) {
             jsonGenerator.writeNumberField("code", code);
-            jsonGenerator.writeBooleanField("code", success);
-            jsonGenerator.writeStringField("code", msg);
+            jsonGenerator.writeBooleanField("success", success);
+            jsonGenerator.writeStringField("message", msg);
+            jsonGenerator.flush();
             return sw.toString();
         } catch (IOException e) {
             return "";
@@ -107,13 +108,13 @@ public enum Message {
     }
 
     public String toJson(String k, String v) {
-        try {
-            StringWriter sw = new StringWriter();
-            JsonGenerator jsonGenerator = factory.createGenerator(sw);
+        try (StringWriter sw = new StringWriter();
+             JsonGenerator jsonGenerator = factory.createGenerator(sw)) {
             jsonGenerator.writeNumberField("code", code);
-            jsonGenerator.writeBooleanField("code", success);
-            jsonGenerator.writeStringField("code", msg);
+            jsonGenerator.writeBooleanField("success", success);
+            jsonGenerator.writeStringField("message", msg);
             jsonGenerator.writeStringField(k, v);
+            jsonGenerator.flush();
             return sw.toString();
         } catch (IOException e) {
             return "";

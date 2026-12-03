@@ -89,14 +89,28 @@ public class BeanAgent<T> {
             ColumnMapper mapper = field.getAnnotation(ColumnMapper.class);
             if (mapper != null) {
                 field.setAccessible(true);
-                String name = mapper.key().isBlank() ? field.getName() : mapper.key().toLowerCase();
+                String name = mapper.key().isBlank() ? field.getName().toLowerCase() : mapper.key().toLowerCase();
                 fieldMap.put(name, field);
                 columnMapperMap.put(name, mapper);
                 if (mapper.isId()) {
-                    pkey = mapper.key().toLowerCase();
+                    pkey = mapper.key().isBlank() ? field.getName().toLowerCase() : mapper.key().toLowerCase();
                     pkeyColumnName = mapper.column();
                     pkeyField = field;
                 }
+            } else if (field.getAnnotation(Id.class) != null) {
+                // @Id 字段但缺少 @ColumnMapper：兜底注册到 fieldMap 并设置主键
+                field.setAccessible(true);
+                String name = field.getName().toLowerCase();
+                fieldMap.put(name, field);
+                if (pkey == null) {
+                    pkey = name;
+                    pkeyColumnName = field.getName();
+                    pkeyField = field;
+                }
+                log.log(Level.WARNING,
+                    "Bean[" + c.getSimpleName() + "]字段 " + field.getName()
+                    + " 标注了 @Id 但缺少 @ColumnMapper，已兜底注册但不会出现在 select/insert 列中，"
+                    + "请补充 @ColumnMapper 注解");
             }
         }
     }
@@ -141,8 +155,9 @@ public class BeanAgent<T> {
                 String value = query.getValues()[i];
                 Field f = fieldMap.get(name);
                 if (f == null) {
-                    log.log(Level.SEVERE, null, "找不到参数对应的值域");
-                    return beans;
+                    throw new IllegalArgumentException(
+                        "Query key '" + name + "' 在 Bean " + c.getSimpleName() + " 中找不到对应字段，"
+                        + "请检查 @ColumnMapper.key 配置或字段名大小写");
                 }
                 if (!adapterChain.queryDataBase(pstmt, i + 1, value, f)) {
                     log.log(Level.SEVERE, null, "有错误参数或参数不可查询，请检查对应的值域");
@@ -160,7 +175,7 @@ public class BeanAgent<T> {
                     for (String name : fieldMap.keySet()) {
                         Field f = fieldMap.get(name);
                         ColumnMapper columnMapper = columnMapperMap.get(name);
-                        if (!(lazy && columnMapper.isLazy())) {
+                        if (columnMapper != null && !(lazy && columnMapper.isLazy())) {
                             adapterChain.fromDataBase(rs, columnMapper.column(), bean, f);
                         }
                     }
@@ -261,9 +276,9 @@ public class BeanAgent<T> {
             //System.out.println();
             result = false;
         }
-        if (result) {
-            result = false;
-        }
+//        if (result) {
+//            result = false;
+//        }
         return result;
     }
 
@@ -341,7 +356,7 @@ public class BeanAgent<T> {
             for (int idx = 1; idx < query.getValues().length + 1; idx++) {
                 try {
                     adapterChain.toDataBase(pstmt, idx, idValues[idx - 1], pkeyField);
-                } catch (SQLException e) {
+                } catch (Exception e) {
                     log.log(Level.SEVERE, "错误的SQL，设置值错误", e);
                     return false;
                 }
@@ -410,7 +425,6 @@ public class BeanAgent<T> {
         log.log(Level.INFO, sql);
         int[] resluts = new int[beans.length];
         try (PreparedStatement pstmt = cn.prepareStatement(sql)) {
-            BaseTypeAdapter ada = BaseTypeAdapter.getInstance();
             for (int i = 0; i < beans.length; i++) {
                 T bean = beans[i];
                 for (int idx = 0; idx < names.size(); idx++) {
@@ -457,7 +471,6 @@ public class BeanAgent<T> {
         log.log(Level.INFO, sql);
         int[] results = new int[beans.length];
         try (PreparedStatement pstmt = cn.prepareStatement(sql)) {
-            BaseTypeAdapter ada = BaseTypeAdapter.getInstance();
             for (int i = 0; i < beans.length; i++) {
                 T bean = beans[i];
                 for (int idx = 0; idx < names.size(); idx++) {
@@ -498,7 +511,6 @@ public class BeanAgent<T> {
         int[] resluts = new int[beans.size()];
         try (PreparedStatement pstmt = cn.prepareStatement(sql)) {
 
-            BaseTypeAdapter ada = BaseTypeAdapter.getInstance();
             for (int i = 0; i < beans.size(); i++) {
                 T bean = beans.get(i);
                 for (int idx = 0; idx < names.size(); idx++) {

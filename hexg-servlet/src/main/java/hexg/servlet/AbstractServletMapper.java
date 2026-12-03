@@ -6,7 +6,7 @@ public abstract class AbstractServletMapper implements ServletMapper {
 
     @Override
     public AccessControl getAccessControl() {
-        return control;
+        return control != null ? control : AccessControl.EmptyAccessControl;
     }
 
     public void setAccessControl(AccessControl control) {

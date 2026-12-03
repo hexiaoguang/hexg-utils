@@ -16,17 +16,20 @@ import java.io.IOException;
  */
 public enum DefaultMappers implements ServletMapper {
 
-    Page404("/404") {
+    Page404("404") {
         @Override
         public void action(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+            String pathInfo = request.getPathInfo();
+            String path = (pathInfo == null || pathInfo.length() <= 1) ? "" : pathInfo.substring(1);
             response.setStatus(404);
-            response.getWriter().print(Message.ApiPathError.toJson("错误的访问API,Path(" + request.getPathInfo().substring(1) + ")对应的服务不存在"));
+            response.getWriter().print(Message.ApiPathError.toJson("错误的访问API,Path(" + path + ")对应的服务不存在"));
         }
 
-    }, HomePage("/index.html") {
+    }, HomePage("index.html") {
         @Override
         public void action(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-            throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+            response.setContentType("text/html;charset=UTF-8");
+            response.getWriter().print("<html><body><h1>Welcome</h1></body></html>");
         }
 
 

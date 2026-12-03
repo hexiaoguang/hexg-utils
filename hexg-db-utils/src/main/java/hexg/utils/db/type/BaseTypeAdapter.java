@@ -90,6 +90,7 @@ public class BaseTypeAdapter implements TypeAdapter {
                 Date date = o == null ? new Date() : (Date) o;
                 //Date date = (Date) f.get(obj);
                 stmt.setTime(column, new Time(date.getTime()));
+                break;
             }
             default:
                 //不进行任何操作，可以直接抛出异常
@@ -192,7 +193,7 @@ public class BaseTypeAdapter implements TypeAdapter {
             }
             case "float": {
                 //float val = f.getFloat(obj);
-                stmt.setFloat(idx, Long.valueOf(val));
+                stmt.setFloat(idx, Float.valueOf(val));
                 break;
             }
             case "boolean": {
